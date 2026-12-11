@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PE2 Weight Room Circuits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --ink:#14213d; --ink-2:#3d4a66; --muted:#6b7590; --line:#d9dee8; --bg:#f4f6fa; --card:#fff;
+    --accent:#e4572e; --ok:#1f9d6b; --warn:#b42318;
+    --c1:#2f6fde; --c2:#e4572e; --c3:#1f9d6b; --c4:#8a4fd8; --c5:#d98e04;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:17px;line-height:1.5}
+  h1,h2,h3{font-family:"Barlow Condensed","Barlow",Arial,sans-serif;letter-spacing:.01em;line-height:1.1;margin:0}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  header.top{background:var(--ink);color:#fff;padding:34px 0 30px}
+  header.top .kicker{font-weight:600;text-transform:uppercase;letter-spacing:.14em;font-size:13px;color:#ffb59e}
+  header.top h1{font-size:clamp(34px,6vw,54px);font-weight:800;margin:6px 0 8px}
+  header.top p{margin:0;max-width:680px;color:#d6dbea}
+  nav.steps{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  nav.steps a{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 14px;font-size:15px;font-weight:600}
+  nav.steps a:hover{background:rgba(255,255,255,.1)}
+  section{padding:38px 0 8px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+  .sec-num{font-family:"Barlow Condensed";font-weight:800;color:var(--accent);font-size:28px}
+  .sec-head h2{font-size:34px;font-weight:800}
+  .lede{color:var(--ink-2);margin:0 0 20px;max-width:720px}
+
+  /* circuit cards */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  @media (max-width:700px){.grid{grid-template-columns:1fr}}
+  .ccard{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--cc);border-radius:var(--radius);padding:18px 18px 16px;display:flex;flex-direction:column;gap:8px}
+  .ccard.selected{outline:3px solid var(--cc);outline-offset:2px}
+  .ccard .tag{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--cc)}
+  .ccard h3{font-size:26px;font-weight:800}
+  .ccard .fg{font-size:14px;font-weight:600;background:#f0f2f7;border-radius:8px;padding:4px 10px;align-self:flex-start}
+  .ccard p{margin:0;color:var(--ink-2)}
+  .ccard ul{margin:2px 0 4px;padding-left:18px;color:var(--ink-2);font-size:15px}
+  .ccard ul li span{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-left:4px}
+  .btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 16px;cursor:pointer;background:var(--ink);color:#fff;min-height:44px}
+  .btn:hover{filter:brightness(1.15)}
+  .btn:focus-visible,.move-btn:focus-visible,.rpe button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+  .ccard .btn{margin-top:auto;background:var(--cc)}
+  .btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+  .btn.big{font-size:18px;padding:14px 22px}
+
+  /* selected circuit detail */
+  .detail{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;border-left:8px solid var(--cc,var(--ink))}
+  .detail .empty{color:var(--muted);font-style:italic}
+  .detail h3{font-size:30px;font-weight:800;margin-bottom:4px}
+  .howto{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;margin:16px 0 22px}
+  @media (max-width:760px){.howto{grid-template-columns:1fr}}
+  .howto ol{margin:0;padding-left:20px}
+  .howto ol li{margin-bottom:6px}
+  .safety{background:#fff6e5;border:1px solid #f3d39a;border-radius:12px;padding:14px 16px;font-size:16px}
+  .safety strong{display:block;font-family:"Barlow Condensed";font-size:20px;margin-bottom:4px}
+  .tip{background:#eef4ff;border:1px solid #c9dafc;border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:16px}
+  .moves{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .move{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .move-btn{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:14px;padding:12px 14px;cursor:pointer}
+  .move-btn:hover{background:#f7f8fb}
+  .mnum{width:44px;height:44px;border-radius:10px;background:var(--cc);color:#fff;display:grid;place-items:center;font-family:"Barlow Condensed";font-weight:800;font-size:24px}
+  .mname{font-weight:700;font-size:19px}
+  .mmeta{font-size:15px;color:var(--ink-2)}
+  .badge{display:inline-block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border-radius:6px;padding:2px 7px;margin-right:6px;vertical-align:1px}
+  .b-machine{background:#14213d;color:#fff}.b-dumbbells{background:#ffe1d6;color:#8a2c0f}.b-body{background:#dff5ea;color:#11603f}
+  .chev{font-size:22px;color:var(--muted);transition:transform .2s}
+  .move.open .chev{transform:rotate(90deg)}
+  .mhow{display:none;padding:0 16px 14px 76px;color:var(--ink-2)}
+  .move.open .mhow{display:block}
+  .mhow ol{margin:4px 0 0;padding-left:18px}
+  @media (max-width:560px){.mhow{padding-left:16px}}
+
+  /* reflection form */
+  form{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  fieldset{border:0;padding:0;margin:0 0 26px}
+  legend{font-family:"Barlow Condensed";font-weight:800;font-size:24px;padding:0;margin-bottom:6px}
+  .hint{color:var(--muted);font-size:15px;margin:0 0 10px}
+  .row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px}
+  @media (max-width:640px){.row{grid-template-columns:1fr}}
+  label{font-weight:600;font-size:15px;display:block;margin-bottom:4px}
+  input[type=text],input[type=date],input[type=number],select,textarea{font:inherit;width:100%;border:1.5px solid #c3c9d6;border-radius:9px;padding:9px 11px;background:#fff;color:var(--ink);min-height:44px}
+  textarea{min-height:96px;resize:vertical}
+  .rpe{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:6px}
+  .rpe button{font:inherit;font-weight:800;font-size:20px;font-family:"Barlow Condensed";min-height:50px;border-radius:9px;border:1.5px solid #c3c9d6;background:#fff;cursor:pointer;color:var(--ink)}
+  .rpe button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .rpe-scale{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-weight:600}
+  .rpe-label{font-weight:700;margin:8px 0 12px;min-height:24px}
+  table.log{width:100%;border-collapse:collapse;font-size:16px}
+  table.log th,table.log td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:middle}
+  table.log th{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  table.log td input{min-width:70px}
+  table.log .mv{font-weight:700}
+  table.log .mv small{display:block;font-weight:500;color:var(--muted)}
+  @media (max-width:640px){
+    table.log thead{display:none}
+    table.log tr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+    table.log td{border:0;padding:0}
+    table.log td.mv{grid-column:1/-1}
+    table.log td[data-r]::before{content:attr(data-r);display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase}
+  }
+  .radio-row{display:flex;flex-wrap:wrap;gap:8px}
+  .radio-row label{display:flex;align-items:center;gap:6px;border:1.5px solid #c3c9d6;border-radius:9px;padding:8px 12px;font-weight:600;cursor:pointer;margin:0;min-height:44px}
+  .radio-row input{accent-color:var(--ink);width:18px;height:18px}
+  .counter{font-size:13px;color:var(--muted);text-align:right;margin-top:4px}
+  .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:18px}
+  .msg{font-weight:600}
+  .msg.err{color:var(--warn)} .msg.ok{color:var(--ok)}
+  .nocircuit{background:#fff6e5;border:1px solid #f3d39a;border-radius:10px;padding:10px 14px;color:#7a4b00}
+  footer{color:var(--muted);font-size:14px;padding:30px 0 40px;text-align:center}
+
+  /* print fallback */
+  @media print{
+    header.top,#choose,#circuit,.actions,nav{display:none!important}
+    body{background:#fff}
+    form{border:0;padding:0}
+    .rpe button:not([aria-pressed=true]){display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="kicker">PE2 · Upper Weight Room · 2026 Weight Room Card</div>
+    <h1>Weight Room Circuits</h1>
+    <p>Pick a circuit that fits your SMART goal, work through all 6 moves for 3 rounds, then fill out your daily reflection and download it as a PDF.</p>
+    <nav class="steps" aria-label="Page sections">
+      <a href="#choose">1 · Choose your circuit</a>
+      <a href="#circuit">2 · Your circuit</a>
+      <a href="#reflect">3 · Daily reflection</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="choose">
+    <div class="sec-head"><span class="sec-num">1</span><h2>Choose your circuit</h2></div>
+    <p class="lede">Each circuit mixes 3 machines from the 2026 weight room card with 3 body weight or dumbbell moves. Pick the one that fits your SMART goal, then tap any move to see how to do it.</p>
+    <div class="grid" id="cards"></div>
+  </section>
+
+  <section id="circuit">
+    <div class="sec-head"><span class="sec-num">2</span><h2>Your circuit</h2></div>
+    <div class="detail" id="detail"><p class="empty">Choose a circuit above to see your moves.</p></div>
+  </section>
+
+  <section id="reflect">
+    <div class="sec-head"><span class="sec-num">3</span><h2>Daily reflection</h2></div>
+    <p class="lede">Fill this out during and after your workout. Your answers save automatically on this device and browser, so you can close the page and come back. When you're done, tap <strong>Download PDF</strong> and turn it in the way your teacher asks.<br><span id="saveStatus" style="font-weight:600;color:var(--ok)"></span></p>
+
+    <form id="form" novalidate>
+      <fieldset>
+        <legend>About you</legend>
+        <div class="row">
+          <div><label for="name">First and last name</label><input type="text" id="name" autocomplete="name"></div>
+          <div><label for="period">Class period</label>
+            <select id="period"><option value="">Choose…</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+          </div>
+          <div><label for="date">Date</label><input type="date" id="date"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Your choice of circuit</legend>
+        <label for="circuitSel">Which circuit did you do today?</label>
+        <select id="circuitSel"></select>
+        <div style="margin-top:14px">
+          <label for="fgTest">Which FitnessGram score are you working to improve?</label>
+          <select id="fgTest">
+            <option value="">Choose…</option>
+            <option>PACER</option><option>Push-up</option><option>Curl-up</option>
+            <option>Trunk lift</option><option>Back-saver sit and reach</option><option>Shoulder stretch</option>
+          </select>
+        </div>
+        <div style="margin-top:14px">
+          <label for="why">Why did you pick this circuit?</label>
+          <p class="hint">2–3 sentences. Connect it to the FitnessGram score you want to improve.</p>
+          <textarea id="why" maxlength="700"></textarea>
+          <div class="counter" id="whyCount">0 sentences</div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Weight lifted or used</legend>
+        <p class="hint">For machines and dumbbells, write the weight in pounds for each round. For body weight moves, write the reps or seconds you did. Copy your machine weights onto your 2026 weight room card too.</p>
+        <div id="logWrap"><p class="nocircuit">Choose a circuit first and your 6 moves will show up here.</p></div>
+        <div style="margin-top:16px">
+          <label>How did your weights feel today?</label>
+          <div class="radio-row" role="radiogroup" aria-label="How did your weights feel today?">
+            <label><input type="radio" name="feel" value="Too light: I'll go up next time"> Too light</label>
+            <label><input type="radio" name="feel" value="Just right: last 2 reps were hard but good form"> Just right</label>
+            <label><input type="radio" name="feel" value="Too heavy: I'll go down next time"> Too heavy</label>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Your effort</legend>
+        <p class="hint">Rate how hard you worked today, from 1 (very easy) to 5 (max effort).</p>
+        <div class="rpe" id="rpe" role="group" aria-label="Effort from 1 to 5"></div>
+        <div class="rpe-scale"><span>1 · Very easy</span><span>3 · Moderate</span><span>5 · Max effort</span></div>
+        <div class="rpe-label" id="rpeLabel" aria-live="polite"></div>
+        <label>How many rounds did you finish?</label>
+        <div class="radio-row" role="radiogroup" aria-label="Rounds finished" style="margin-bottom:14px">
+          <label><input type="radio" name="rounds" value="1"> 1</label>
+          <label><input type="radio" name="rounds" value="2"> 2</label>
+          <label><input type="radio" name="rounds" value="3"> 3</label>
+        </div>
+        <label for="effortWhy">Explain your effort rating</label>
+        <p class="hint">1–2 sentences. What made it feel that way? What will you change next time?</p>
+        <textarea id="effortWhy" maxlength="500"></textarea>
+      </fieldset>
+
+      <div class="actions">
+        <button type="button" class="btn big" id="pdfBtn">Download PDF</button>
+        <button type="button" class="btn ghost" id="saveBtn">Save progress</button>
+        <button type="button" class="btn ghost" id="clearBtn">Start a new day</button>
+        <span class="msg" id="msg" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+  </section>
+</main>
+
+<footer>Wipe down every machine when you finish. Check that the pin is all the way in before every set.</footer>
+
+<script>
+const CIRCUITS = [
+  { id:1, name:"Legs and glutes", color:"var(--c1)", fg:"Builds lower-body strength · Trunk lift",
+    blurb:"Builds strength in your legs, hips, and glutes, with a plank to finish each round.",
+    tip:"Push through your heels on the leg press and glute bridge. Keep your back flat on the pad.",
+    moves:[
+      {n:"Leg press", t:"Machine", amt:"12 reps", works:"Thighs (quads), glutes, hamstrings",
+       how:["Sit with your back and hips flat against the pad. Feet shoulder-width apart in the middle of the platform.","Release the safety handles. Bend your knees and lower the platform until your knees reach about 90°.","Push through your heels to straighten your legs. Do not lock your knees at the top."]},
+      {n:"Alternating side lunge", t:"Body weight", amt:"8 each side", works:"Inner and outer thighs, glutes",
+       how:["Stand with feet together, chest up.","Take a big step to the right. Bend your right knee and push your hips back. Keep your left leg straight.","Push off your right foot back to the start. Switch sides."]},
+      {n:"Seated leg curl", t:"Machine", amt:"12 reps", works:"Back of thighs (hamstrings)",
+       how:["Adjust the back pad so your knees line up with the machine's pivot point. Lower pad sits just above your heels.","Lock the thigh pad down so it holds your legs in place.","Pull your heels down and back toward the seat. Slowly let the weight return."]},
+      {n:"Glute bridge", t:"Body weight", amt:"15 reps", works:"Glutes, hamstrings, lower back",
+       how:["Lie on your back with knees bent and feet flat, hip-width apart.","Squeeze your glutes and lift your hips until your body makes a straight line from knees to shoulders.","Hold 1 second at the top, then lower slowly."]},
+      {n:"Hip abduction (seated)", t:"Machine", amt:"15 reps", works:"Outer hips and glutes",
+       how:["Sit tall with your back on the pad. Outer knees against the pads.","Push your knees out as far as you comfortably can.","Slowly bring them back together without letting the weights touch."]},
+      {n:"Front plank", t:"Body weight", amt:"30 sec", works:"Abs, lower back, shoulders",
+       how:["Forearms on the floor, elbows under shoulders.","Step your feet back so your body is a straight line from head to heels.","Squeeze your abs and glutes. Don't let your hips sag or pike up. Breathe."]}
+    ]},
+  { id:2, name:"Upper body", color:"var(--c2)", fg:"Helps your Push-up score",
+    blurb:"Strengthens your chest, back, shoulders, and arms. Helps your push-up score.",
+    tip:"Control the weight on the way back. Count 1 second up and 2 seconds down.",
+    moves:[
+      {n:"Chest press", t:"Machine", amt:"12 reps", works:"Chest, front of shoulders, triceps",
+       how:["Adjust the seat so the handles are at mid-chest height.","Sit with your back flat on the pad and feet flat on the floor.","Push the handles straight out until your arms are almost straight. Slowly return."]},
+      {n:"Push-up (on knees)", t:"Body weight", amt:"10 reps", works:"Chest, triceps, core",
+       how:["Hands slightly wider than shoulders, knees on the floor, body straight from knees to head.","Lower your chest toward the floor with elbows about 45° from your body.","Push back up. Move to full push-ups when 10 on your knees feels easy."]},
+      {n:"Diverging lat pulldown", t:"Machine", amt:"12 reps", works:"Upper back (lats), biceps",
+       how:["Adjust the thigh pad so your legs are locked under it.","Grab the handles with arms straight overhead. Sit tall.","Pull the handles down and out toward your shoulders. Squeeze your shoulder blades. Slowly return."]},
+      {n:"Dumbbell row", t:"Dumbbells", amt:"10 each arm", works:"Upper back, biceps",
+       how:["Put one knee and one hand on a bench. Back flat, dumbbell in the other hand.","Pull the dumbbell up toward your hip, keeping your elbow close to your side.","Lower it slowly. Finish all reps, then switch arms."]},
+      {n:"Converging shoulder press", t:"Machine", amt:"10 reps", works:"Shoulders, triceps",
+       how:["Adjust the seat so the handles start at shoulder height.","Back against the pad, core tight.","Press the handles up and together overhead. Slowly lower to shoulder height."]},
+      {n:"Bicep curls", t:"Dumbbells", amt:"12 reps", works:"Front of upper arms (biceps)",
+       how:["Stand tall, a dumbbell in each hand, palms facing forward.","Keep your elbows at your sides. Curl the weights up toward your shoulders.","Lower slowly. Don't swing your body."]}
+    ]},
+  { id:3, name:"Full body", color:"var(--c3)", fg:"Helps your PACER score",
+    blurb:"Works everything and gets your heart rate up. Good if you want to improve your PACER.",
+    tip:"Move quickly between stations to keep your heart rate up.",
+    moves:[
+      {n:"Leg extension", t:"Machine", amt:"12 reps", works:"Front of thighs (quads)",
+       how:["Adjust the back pad so your knees line up with the pivot point. Lower pad rests on the front of your ankles.","Hold the side handles. Straighten your legs until they're almost locked.","Slowly lower the weight back down."]},
+      {n:"Goblet squat", t:"Dumbbells", amt:"12 reps", works:"Thighs, glutes",
+       how:["Hold one dumbbell upright at your chest with both hands. Feet shoulder-width apart.","Push your hips back and bend your knees until your thighs are about parallel to the floor.","Keep your chest up. Push through your heels to stand."]},
+      {n:"Pec fly", t:"Machine", amt:"12 reps", works:"Chest",
+       how:["Adjust the seat so the handles are at chest height.","Keep a slight bend in your elbows.","Bring the handles together in front of your chest like a hug. Slowly open back up."]},
+      {n:"Thruster", t:"Dumbbells", amt:"10 reps", works:"Legs, shoulders, whole body",
+       how:["Hold a dumbbell in each hand at your shoulders.","Squat down, then drive up hard through your heels.","As you stand, press the dumbbells straight overhead. Lower them to your shoulders and repeat."]},
+      {n:"Rear delt", t:"Machine", amt:"12 reps", works:"Back of shoulders, upper back",
+       how:["Sit facing the pad with your chest against it. Set the handles to the rear position.","Grab the handles with arms straight out in front.","Pull your arms out and back in a wide arc. Squeeze your shoulder blades. Slowly return."]},
+      {n:"Mountain climbers", t:"Body weight", amt:"30 sec", works:"Abs, shoulders, heart rate",
+       how:["Start in a high plank, hands under shoulders.","Drive one knee toward your chest, then switch legs quickly.","Keep your hips low and keep moving for the full 30 seconds."]}
+    ]},
+  { id:4, name:"Core and arms", color:"var(--c4)", fg:"Helps your Curl-up and Trunk lift",
+    blurb:"Strengthens your abs, back, and arms. Helps your curl-up score and posture.",
+    tip:"Move slowly on the core machines. Speed comes from momentum, not muscle.",
+    moves:[
+      {n:"Abdominal crunch", t:"Machine", amt:"12 reps", works:"Abs",
+       how:["Adjust the seat so the chest pad or handles sit at your upper chest.","Hold the handles and keep your feet under the foot pads.","Curl your chest toward your hips using your abs, not your arms. Slowly return."]},
+      {n:"Russian twist", t:"Body weight", amt:"20 total", works:"Sides of abs (obliques)",
+       how:["Sit with knees bent and heels on the floor. Lean back slightly with a straight back.","Clasp your hands (or hold a light dumbbell) at your chest.","Twist your shoulders to tap beside one hip, then the other. Each tap counts as 1."]},
+      {n:"Arm curl", t:"Machine", amt:"12 reps", works:"Front of upper arms (biceps)",
+       how:["Adjust the seat so the backs of your upper arms rest flat on the pad.","Grab the handles with palms up.","Curl the handles toward your shoulders. Slowly lower until your arms are almost straight."]},
+      {n:"Overhead triceps extension", t:"Dumbbells", amt:"12 reps", works:"Back of upper arms (triceps)",
+       how:["Hold one dumbbell with both hands overhead, arms straight.","Keep your elbows close to your head. Lower the dumbbell behind your head.","Straighten your arms to lift it back up."]},
+      {n:"Low back extension", t:"Machine", amt:"12 reps", works:"Lower back",
+       how:["Sit with the back pad across your upper back. Fasten the belt or foot pads.","Cross your arms over your chest.","Push back slowly until your body is straight. Don't arch past straight. Slowly return."]},
+      {n:"Alternating side plank", t:"Body weight", amt:"20 sec each side", works:"Sides of abs (obliques), shoulders",
+       how:["Lie on your side with your elbow under your shoulder. Stack your feet (or drop your bottom knee to make it easier).","Lift your hips so your body is a straight line.","Hold 20 seconds, then switch sides."]}
+    ]}
+];
+
+const RPE_TEXT = {1:"Very easy: barely working, could talk the whole time",2:"Easy: breathing a little harder, weights felt light",3:"Moderate: working, last reps took some effort",4:"Hard: last 2 reps were tough but my form stayed good",5:"Max effort: gave everything I had, could not do any more"};
+
+const state = { circuit:null, rpe:null };
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const badgeClass = t => t==="Machine" ? "b-machine" : t==="Dumbbells" ? "b-dumbbells" : "b-body";
+
+/* ---------- circuit cards ---------- */
+function renderCards(){
+  $("#cards").innerHTML = CIRCUITS.map(c => `
+    <article class="ccard ${state.circuit===c.id?'selected':''}" style="--cc:${c.color}">
+      <div class="tag">Circuit ${c.id} · 3 machines + 3 floor moves</div>
+      <h3>${esc(c.name)}</h3>
+      <span class="fg">${esc(c.fg)}</span>
+      <p>${esc(c.blurb)}</p>
+      <ul>${c.moves.map(m=>`<li>${esc(m.n)}<span>${m.t==="Body weight"?"Body wt":esc(m.t)}</span></li>`).join("")}</ul>
+      <button class="btn" type="button" data-pick="${c.id}">${state.circuit===c.id?'✓ Your circuit':'Choose this circuit'}</button>
+    </article>`).join("");
+  document.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => {
+    choose(+b.dataset.pick); document.getElementById("circuit").scrollIntoView();
+  }));
+}
+
+/* ---------- selected circuit ---------- */
+function renderDetail(){
+  const c = CIRCUITS.find(x => x.id===state.circuit), d = $("#detail");
+  if(!c){ d.style.removeProperty("--cc"); d.innerHTML = `<p class="empty">Choose a circuit above to see your moves.</p>`; return; }
+  d.style.setProperty("--cc", c.color);
+  d.innerHTML = `
+    <div class="tag" style="color:${c.color};font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:13px">Circuit ${c.id}</div>
+    <h3>${esc(c.name)}</h3>
+    <p style="margin:0;color:var(--ink-2)">${esc(c.blurb)}</p>
+    <div class="howto">
+      <div>
+        <h4 style="font-family:'Barlow Condensed';font-size:22px;margin:0 0 6px">How the circuit works</h4>
+        <ol>
+          <li>Warm up for 5 minutes (light jog, arm circles, leg swings).</li>
+          <li>Go through the 6 moves in order. Do the amount listed for each one, then move to the next.</li>
+          <li>After the last move, rest 1–2 minutes. That's 1 round.</li>
+          <li>Do 3 rounds. Write your machine weights on your 2026 weight room card.</li>
+          <li>Cool down with 5 minutes of stretching. Hold each stretch for 20–30 seconds.</li>
+        </ol>
+      </div>
+      <div class="safety"><strong>Pick the right weight</strong>For machines and dumbbells, pick a weight where the last 2 reps feel hard but you can still do them correctly. Check that the pin is all the way in before you start, and wipe machines down when you finish.</div>
+    </div>
+    <div class="tip"><strong>Circuit tip:</strong> ${esc(c.tip)}</div>
+    <h4 style="font-family:'Barlow Condensed';font-size:22px;margin:0 0 10px">The moves <span style="font-family:Barlow;font-size:15px;font-weight:500;color:var(--muted)">(tap a move to see how to do it)</span></h4>
+    <ol class="moves">
+      ${c.moves.map((m,i)=>`
+        <li class="move">
+          <button type="button" class="move-btn" aria-expanded="false" aria-controls="how${i}">
+            <span class="mnum">${i+1}</span>
+            <span><span class="mname">${esc(m.n)}</span><br>
+              <span class="mmeta"><span class="badge ${badgeClass(m.t)}">${esc(m.t)}</span>${esc(m.amt)} · Works: ${esc(m.works)}</span></span>
+            <span class="chev" aria-hidden="true">›</span>
+          </button>
+          <div class="mhow" id="how${i}"><ol>${m.how.map(h=>`<li>${esc(h)}</li>`).join("")}</ol></div>
+        </li>`).join("")}
+    </ol>`;
+  d.querySelectorAll(".move-btn").forEach(b => b.addEventListener("click", () => {
+    const li = b.closest(".move"), open = li.classList.toggle("open");
+    b.setAttribute("aria-expanded", open);
+  }));
+}
+
+/* ---------- weight log ---------- */
+function unitFor(m){
+  if(m.t!=="Body weight") return {ph:"lbs", type:"number"};
+  return /sec/.test(m.amt) ? {ph:"sec", type:"number"} : {ph:"reps", type:"number"};
+}
+function renderLog(){
+  const c = CIRCUITS.find(x => x.id===state.circuit), w = $("#logWrap");
+  if(!c){ w.innerHTML = `<p class="nocircuit">Choose a circuit first and your 6 moves will show up here.</p>`; return; }
+  const saved = load().log || {};
+  w.innerHTML = `<table class="log"><thead><tr><th>Move</th><th>Round 1</th><th>Round 2</th><th>Round 3</th></tr></thead><tbody>
+    ${c.moves.map((m,i)=>{ const u = unitFor(m); return `<tr>
+      <td class="mv">${i+1}. ${esc(m.n)}<small>${esc(m.t)} · goal ${esc(m.amt)} · write ${u.ph}</small></td>
+      ${[0,1,2].map(r=>`<td data-r="Round ${r+1}"><input type="${u.type}" inputmode="numeric" min="0" max="999" placeholder="${u.ph}"
+        aria-label="${esc(m.n)} round ${r+1} in ${u.ph}" data-log="${c.id}-${i}-${r}" value="${esc((saved[`${c.id}-${i}-${r}`])||"")}"></td>`).join("")}
+    </tr>`; }).join("")}
+  </tbody></table>`;
+  w.querySelectorAll("[data-log]").forEach(inp => inp.addEventListener("input", save));
+}
+
+/* ---------- choose ---------- */
+function choose(id){
+  state.circuit = id || null;
+  $("#circuitSel").value = id ? String(id) : "";
+  renderCards(); renderDetail(); renderLog(); save();
+}
+
+/* ---------- effort ---------- */
+function renderRpe(){
+  $("#rpe").innerHTML = Array.from({length:5},(_,i)=>`<button type="button" data-v="${i+1}" aria-pressed="${state.rpe===i+1}" aria-label="Effort ${i+1}: ${RPE_TEXT[i+1]}">${i+1}</button>`).join("");
+  $("#rpeLabel").textContent = state.rpe ? `${state.rpe}/5 · ${RPE_TEXT[state.rpe]}` : "";
+  document.querySelectorAll("#rpe button").forEach(b => b.addEventListener("click", () => { state.rpe = +b.dataset.v; renderRpe(); save(); }));
+}
+
+/* ---------- save / restore (this device only) ---------- */
+const KEY = "pe2-circuit-reflection";
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
+function collect(){
+  const log = {};
+  document.querySelectorAll("[data-log]").forEach(i => { if(i.value!=="") log[i.dataset.log] = i.value; });
+  const prev = load().log || {};
+  return {
+    name:$("#name").value, period:$("#period").value, date:$("#date").value,
+    circuit:state.circuit, fg:$("#fgTest").value, why:$("#why").value,
+    feel:(document.querySelector("input[name=feel]:checked")||{}).value || "",
+    rounds:(document.querySelector("input[name=rounds]:checked")||{}).value || "",
+    rpe:state.rpe, effortWhy:$("#effortWhy").value,
+    log:Object.assign({}, Object.fromEntries(Object.entries(prev).filter(([k])=>!k.startsWith(state.circuit+"-"))), log)
+  };
+}
+function save(){
+  let ok = true; try { localStorage.setItem(KEY, JSON.stringify(collect())); } catch(e){ ok = false; }
+  countSentences();
+  const st = $("#saveStatus");
+  if(st){ st.style.color = ok ? "var(--ok)" : "var(--warn)";
+    st.textContent = ok ? `✓ Progress saved at ${new Date().toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}` : "This browser is blocking saving. Download your PDF before you leave the page."; }
+  return ok;
+}
+function restore(){
+  const s = load();
+  $("#name").value = s.name || ""; $("#period").value = s.period || "";
+  $("#date").value = s.date || today();
+  $("#fgTest").value = s.fg || ""; $("#why").value = s.why || ""; $("#effortWhy").value = s.effortWhy || "";
+  if(s.feel){ const r = document.querySelector(`input[name=feel][value="${CSS.escape(s.feel)}"]`); if(r) r.checked = true; }
+  if(s.rounds){ const r = document.querySelector(`input[name=rounds][value="${s.rounds}"]`); if(r) r.checked = true; }
+  state.rpe = s.rpe || null; state.circuit = s.circuit || null;
+}
+function today(){ const d = new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+function countSentences(){
+  const t = $("#why").value.trim();
+  const n = t ? (t.match(/[^.!?]+[.!?]+(\s|$)/g)||[]).length + (/[.!?]\s*$/.test(t)?0:1) : 0;
+  $("#whyCount").textContent = `${n} sentence${n===1?"":"s"}${n>=2&&n<=3?" ✓":""}`;
+}
+
+/* ---------- validation ---------- */
+function missing(d){
+  const m = [];
+  if(!d.name.trim()) m.push("your name");
+  if(!d.period) m.push("class period");
+  if(!d.date) m.push("date");
+  if(!d.circuit) m.push("which circuit you did");
+  if(!d.why.trim()) m.push("why you picked your circuit");
+  const c = CIRCUITS.find(x=>x.id===d.circuit);
+  if(c && !Object.keys(d.log).some(k=>k.startsWith(c.id+"-"))) m.push("at least one weight or rep entry");
+  if(!d.rpe) m.push("effort rating");
+  return m;
+}
+
+/* ---------- PDF ---------- */
+function prettyDate(iso){ if(!iso) return ""; const [y,mo,da] = iso.split("-").map(Number); return new Date(y,mo-1,da).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"}); }
+function makePdf(d){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({unit:"pt", format:"letter"});
+  const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 50, CW = W - M*2;
+  const c = CIRCUITS.find(x=>x.id===d.circuit);
+  let y = M;
+  const ensure = h => { if(y + h > H - M){ doc.addPage(); y = M; } };
+  const heading = t => { ensure(40); y += 10; doc.setFont("helvetica","bold"); doc.setFontSize(13); doc.setTextColor(20,33,61); doc.text(t.toUpperCase(), M, y); y += 6; doc.setDrawColor(228,87,46); doc.setLineWidth(1.5); doc.line(M, y, M+CW, y); y += 16; };
+  const para = (t, size=11, style="normal", color=[40,48,70]) => { doc.setFont("helvetica",style); doc.setFontSize(size); doc.setTextColor(...color); const lines = doc.splitTextToSize(t || "-", CW); lines.forEach(l => { ensure(size+4); doc.text(l, M, y); y += size + 4; }); };
+  const kv = (k, v) => { ensure(16); doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(20,33,61); doc.text(k, M, y); doc.setFont("helvetica","normal"); doc.setTextColor(40,48,70); const lines = doc.splitTextToSize(v || "-", CW-150); doc.text(lines, M+150, y); y += 15*lines.length; };
+
+  // Banner
+  doc.setFillColor(20,33,61); doc.rect(0,0,W,78,"F");
+  doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(20);
+  doc.text("PE2 Weight Room Circuit: Daily Reflection", M, 44);
+  doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(214,219,234);
+  doc.text("Upper Weight Room · 2026 Weight Room Card", M, 62);
+  y = 108;
+
+  kv("Name", d.name); kv("Class period", d.period); kv("Date", prettyDate(d.date));
+
+  heading("Choice of circuit");
+  kv("Circuit", c ? `Circuit ${c.id}: ${c.name}` : "");
+  kv("FitnessGram goal", d.fg);
+  y += 4; doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(20,33,61); ensure(16); doc.text("Why I picked this circuit:", M, y); y += 15;
+  para(d.why);
+
+  heading("Weight lifted or used");
+  if(c){
+    const cols = [CW*0.46, CW*0.18, CW*0.18, CW*0.18];
+    const rowH = 30;
+    const drawRow = (cells, head) => {
+      ensure(rowH);
+      if(head){ doc.setFillColor(240,242,247); doc.rect(M, y-14, CW, 22, "F"); }
+      let x = M;
+      cells.forEach((cell,i) => {
+        doc.setFont("helvetica", head||i===0 ? "bold" : "normal"); doc.setFontSize(head?9:11);
+        doc.setTextColor(head?107:20, head?117:33, head?144:61);
+        if(Array.isArray(cell)){ doc.text(cell[0], x+6, y); doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(107,117,144); doc.text(cell[1], x+6, y+11); }
+        else doc.text(String(cell), x+6, y);
+        x += cols[i];
+      });
+      doc.setDrawColor(217,222,232); doc.setLineWidth(.5); doc.line(M, y + (head?8:17), M+CW, y + (head?8:17));
+      y += head ? 24 : rowH;
+    };
+    drawRow(["MOVE","ROUND 1","ROUND 2","ROUND 3"], true);
+    c.moves.forEach((m,i) => {
+      const u = unitFor(m).ph;
+      const v = r => { const x = d.log[`${c.id}-${i}-${r}`]; return x ? `${x} ${u}` : "-"; };
+      drawRow([[`${i+1}. ${m.n}`, `${m.t} · goal ${m.amt}`], v(0), v(1), v(2)]);
+    });
+  }
+  y += 4; kv("How the weights felt", d.feel);
+
+  heading("Effort");
+  kv("Effort rating", d.rpe ? `${d.rpe} / 5 (${RPE_TEXT[d.rpe]})` : "");
+  kv("Rounds finished", d.rounds ? `${d.rounds} of 3` : "");
+  y += 4; doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(20,33,61); ensure(16); doc.text("Why I gave this rating:", M, y); y += 15;
+  para(d.effortWhy);
+
+  // footer
+  const pages = doc.getNumberOfPages();
+  for(let p=1;p<=pages;p++){ doc.setPage(p); doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(140,148,166);
+    doc.text(`Created ${new Date().toLocaleString("en-US")}`, M, H-24); doc.text(`Page ${p} of ${pages}`, W-M, H-24, {align:"right"}); }
+
+  const safe = s => s.trim().replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"");
+  doc.save(`Circuit_Reflection_${safe(d.name)||"Student"}_${d.date||today()}.pdf`);
+}
+
+/* ---------- wire up ---------- */
+$("#circuitSel").innerHTML = `<option value="">Choose…</option>` + CIRCUITS.map(c=>`<option value="${c.id}">Circuit ${c.id}: ${esc(c.name)}</option>`).join("");
+$("#circuitSel").addEventListener("change", e => choose(+e.target.value));
+["#name","#period","#date","#fgTest","#why","#effortWhy"].forEach(s => $(s).addEventListener("input", save));
+document.querySelectorAll("input[name=feel],input[name=rounds]").forEach(r => r.addEventListener("change", save));
+
+$("#pdfBtn").addEventListener("click", () => {
+  const d = collect(), m = missing(d), msg = $("#msg");
+  if(m.length){ msg.className = "msg err"; msg.textContent = "Still need: " + m.join(", ") + "."; return; }
+  if(window.jspdf){ try { makePdf(d); msg.className = "msg ok"; msg.textContent = "PDF downloaded. Check your Downloads folder."; return; } catch(e){ console.error(e); } }
+  msg.className = "msg ok"; msg.textContent = "Choose \"Save as PDF\" in the print window.";
+  window.print();
+});
+$("#saveBtn").addEventListener("click", () => {
+  const ok = save(), msg = $("#msg");
+  msg.className = ok ? "msg ok" : "msg err";
+  msg.textContent = ok ? "Progress saved. You can close this page and pick up where you left off on this device." : "Saving is blocked in this browser. Download your PDF before you leave.";
+});
+$("#clearBtn").addEventListener("click", () => {
+  if(!confirm("Clear today's reflection and start a new day? Your name and class period will stay.")) return;
+  const s = load(); try { localStorage.setItem(KEY, JSON.stringify({name:s.name, period:s.period})); } catch(e){}
+  document.querySelectorAll("input[type=radio]").forEach(r => r.checked = false);
+  restore(); choose(null); renderRpe(); $("#msg").textContent = ""; window.scrollTo(0,0);
+});
+
+restore();
+if(load().name || load().circuit){ $("#saveStatus").textContent = "✓ Your saved progress was loaded."; }
+$("#circuitSel").value = state.circuit ? String(state.circuit) : "";
+renderCards(); renderDetail(); renderLog(); renderRpe(); countSentences();
+</script>
+</body>
+</html>
